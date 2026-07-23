@@ -569,13 +569,21 @@ app.get('/', (req, res) => {
             const year = String(now.getFullYear()).slice(-2);
             const timestamp = \`\${day}\${month}\${year}_1\`;
             
-            const content = extractedROs.join('\\n');
-            const blob = new Blob([content], { type: 'text/plain; charset=utf-8' });
+            // CSV format with header and UTF-8 BOM
+            const csvHeader = 'ID FERMIER';
+            const csvRows = extractedROs.map(code => \`"\${code}"\`);
+            const csvContent = [csvHeader, ...csvRows].join('\\n');
+            
+            // UTF-8 BOM for Excel compatibility
+            const utf8BOM = '\\uFEFF';
+            const content = utf8BOM + csvContent;
+            
+            const blob = new Blob([content], { type: 'text/csv; charset=utf-8' });
             const url = URL.createObjectURL(blob);
             
             const a = document.createElement('a');
             a.href = url;
-            a.download = \`RO_extract_\${timestamp}.txt\`;
+            a.download = \`RO_extract_\${timestamp}.csv\`;
             a.click();
             
             URL.revokeObjectURL(url);
