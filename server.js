@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const csv = require('csv-parser');
-const * as XLSX from 'xlsx';
+const XLSX = require('xlsx');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
