@@ -9,6 +9,43 @@ const XLSX = require('xlsx');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// IP Whitelist Configuration
+// Adauga aici IP-urile pe care vrei sa le permiti
+// Exemplu: '192.168.1.100', '203.0.113.45', etc.
+const ALLOWED_IPS = [
+  '127.0.0.1',           // localhost
+  'localhost',
+  '::1',                 // IPv6 localhost
+  // Adauga mai jos IP-urile tale:
+  // '192.168.X.X',
+  // '203.0.113.X',
+];
+
+// Middleware: Verifica daca IP-ul e in whitelist
+app.use((req, res, next) => {
+  // Obtine IP-ul real (Railway e behind proxy)
+  const clientIP = req.headers['x-forwarded-for']?.split(',')[0].trim() || 
+                   req.ip || 
+                   req.connection.remoteAddress;
+  
+  // Verifica daca IP-ul e in whitelist
+  const isAllowed = ALLOWED_IPS.some(ip => 
+    clientIP.includes(ip) || ip === clientIP
+  );
+  
+  if (!isAllowed) {
+    console.warn(`❌ Acces NEGAT pentru IP: ${clientIP}`);
+    return res.status(403).send(`
+      <h2>🔒 Acces Restricționat</h2>
+      <p>IP-ul tău (${clientIP}) nu este autorizat.</p>
+      <p>Contactează administratorul pentru a obține acces.</p>
+    `);
+  }
+  
+  console.log(`✅ Acces PERMIS pentru IP: ${clientIP}`);
+  next();
+});
+
 // Configurare storage pentru upload-uri
 const upload = multer({
   dest: 'uploads/',
